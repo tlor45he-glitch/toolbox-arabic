@@ -17,6 +17,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.5.0/docx.umd.js"></script>
   <style>
     :root {
       --navy:#10233f; --blue:#2563eb; --cyan:#22c3d6; --ink:#17243a;
@@ -166,6 +168,15 @@
         <p>استخرج نطاق صفحات محدداً واحفظه كملف PDF مستقل.</p>
         <button class="open-tool" data-tool="splitPdf">استخدم الأداة</button>
       </article>
+      <article class="tool-card" data-search="word وورد docx تحويل word الى pdf نص استخراج انشاء مستند">
+        <span class="tool-category">Word</span><div class="tool-icon">📝</div><h3>تحويل Word إلى PDF</h3><p>افتح مستند DOCX بتنسيق قابل للطباعة واحفظه PDF.</p><button class="open-tool" data-tool="wordPdf">استخدم الأداة</button>
+      </article>
+      <article class="tool-card" data-search="استخراج نص word docx تحويل الى نص">
+        <span class="tool-category">Word</span><div class="tool-icon">📄</div><h3>استخراج نص Word</h3><p>استخرج النص من مستند Word وانسخه بسهولة.</p><button class="open-tool" data-tool="wordText">استخدم الأداة</button>
+      </article>
+      <article class="tool-card" data-search="انشاء ملف word docx كتابة مستند وورد">
+        <span class="tool-category">Word</span><div class="tool-icon">✍️</div><h3>إنشاء ملف Word</h3><p>اكتب النص وأنشئ مستند Word قابل للتنزيل.</p><button class="open-tool" data-tool="createWord">استخدم الأداة</button>
+      </article>
       <article class="tool-card" data-search="تحويل الصور الى pdf image to pdf صور">
         <span class="tool-category">PDF</span><div class="tool-icon">🧾</div><h3>تحويل الصور إلى PDF</h3>
         <p>حوّل صورة واحدة أو مجموعة صور إلى مستند PDF واحد.</p>
@@ -244,6 +255,18 @@
       <div class="result" id="splitResult"></div>
     </div>
 
+    <div class="tool-panel" id="panel-wordPdf">
+      <p class="hint">اختر مستند Word بصيغة DOCX. بعد إنشاء المعاينة اختر طباعة ثم حفظ كملف PDF.</p><div class="pdf-note">تتم قراءة المستند داخل المتصفح. قد تختلف بعض الخطوط والتخطيطات والجداول المعقدة عن ملف Word الأصلي.</div>
+      <div class="field"><label for="wordPdfFile">مستند Word (DOCX)</label><input class="file-drop" type="file" id="wordPdfFile" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></div><button class="primary" id="wordPdfButton">إنشاء معاينة PDF</button><div class="result" id="wordPdfResult"></div>
+    </div>
+    <div class="tool-panel" id="panel-wordText">
+      <p class="hint">استخرج النص من ملف Word بصيغة DOCX، ثم انسخه أو نزّله كملف نصي.</p><div class="field"><label for="wordTextFile">مستند Word (DOCX)</label><input class="file-drop" type="file" id="wordTextFile" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></div><button class="primary" id="wordTextButton">استخراج النص</button>
+      <div class="field"><label for="wordExtractedText">النص المستخرج</label><textarea id="wordExtractedText" placeholder="سيظهر النص هنا..."></textarea></div><button class="back" id="copyWordText">نسخ النص</button> <button class="back" id="downloadWordText">تنزيل TXT</button><div class="result" id="wordTextResult"></div>
+    </div>
+    <div class="tool-panel" id="panel-createWord">
+      <p class="hint">اكتب محتوى المستند، ثم نزّله كملف Word بصيغة DOCX.</p><div class="field"><label for="createWordTitle">عنوان المستند</label><input id="createWordTitle" type="text" maxlength="120" placeholder="مستندي الجديد"></div><div class="field"><label for="createWordContent">محتوى المستند</label><textarea id="createWordContent" style="min-height:220px" placeholder="اكتب النص هنا..."></textarea></div><button class="primary" id="createWordButton">إنشاء وتنزيل Word</button><div class="result" id="createWordResult"></div>
+    </div>
+
     <div class="tool-panel" id="panel-imagesPdf">
       <p class="hint">اختر صوراً متعددة لتحويلها إلى صفحات داخل ملف PDF واحد.</p>
       <div class="pdf-note">🔒 الصور لا تغادر جهازك. الصيغ المدعومة: JPG وPNG.</div>
@@ -258,6 +281,8 @@
     <p>اختر الأداة من القائمة أو ابحث باسمها، ثم اتبع التعليمات الظاهرة داخل مساحة العمل. عند استخدام أدوات الصور أو PDF، حدد الملف من جهازك واضبط الخيارات المتاحة ثم اضغط زر التنفيذ لتنزيل النتيجة. لا تحتاج إلى إنشاء حساب أو تثبيت برنامج.</p>
     <h3>معالجة الملفات والخصوصية</h3>
     <p>تعالج أدوات الصور وملفات PDF الملفات المختارة داخل متصفحك باستخدام إمكانات JavaScript ومكتبات المعالجة المحمّلة للصفحة. لا يرفع الموقع هذه الملفات إلى خادم خاص به ضمن الوظائف الحالية. تجنب مع ذلك استخدام أجهزة عامة أو مشاركة ملفات حساسة، وتعرّف على التفاصيل في <a href="privacy.html">سياسة الخصوصية</a>.</p>
+    <h3>أدوات مستندات Word</h3>
+    <p>توفر أدوات Word الحالية قراءة ملفات DOCX واستخراج النص منها، وإنشاء مستند DOCX جديد من نص تكتبه، وتحويل محتوى DOCX إلى معاينة قابلة للطباعة والحفظ بصيغة PDF. قد لا تنتقل جميع عناصر التنسيق المتقدم أو الصور والمخططات كما هي.</p>
     <h3>الأدوات المتاحة</h3>
     <ul>
       <li><strong>ضغط الصور:</strong> تقليل حجم الصورة مع اختيار مستوى الجودة.</li>
@@ -289,7 +314,8 @@
   const titles = {
     compress:"ضغط الصور", convert:"تحويل الصور", qr:"إنشاء QR Code",
     percent:"حاسبة النسبة المئوية", words:"عداد الكلمات والحروف",
-    mergePdf:"دمج ملفات PDF", splitPdf:"تقسيم ملف PDF", imagesPdf:"تحويل الصور إلى PDF"
+    mergePdf:"دمج ملفات PDF", splitPdf:"تقسيم ملف PDF", imagesPdf:"تحويل الصور إلى PDF",
+    wordPdf:"تحويل Word إلى PDF", wordText:"استخراج نص Word", createWord:"إنشاء ملف Word"
   };
   const workspace = document.getElementById("workspace");
   const panels = document.querySelectorAll(".tool-panel");
@@ -412,6 +438,68 @@
     document.getElementById("wordCount").textContent = words;
     document.getElementById("charCount").textContent = [...text].length;
     document.getElementById("noSpaceCount").textContent = [...text.replace(/\s/g,"")].length;
+  });
+
+  // Word tools powered by Mammoth.js and docx; documents are processed locally in the browser.
+  function wordLibsReady() {
+    if (!window.mammoth || !window.docx) { alert("تعذر تحميل مكتبات Word. تحقق من اتصال الإنترنت ثم أعد المحاولة."); return false; }
+    return true;
+  }
+  function safeFileBase(name) { return (name || "document").replace(/\\.[^.]+$/, "").replace(/[^a-zA-Z0-9_\\-\\u0600-\\u06FF]+/g, "-").slice(0,70) || "document"; }
+  async function readDocx(file) {
+    if (!file || !/\\.docx$/i.test(file.name)) throw new Error("يرجى اختيار ملف DOCX صالح.");
+    return window.mammoth.convertToHtml({arrayBuffer:await file.arrayBuffer()});
+  }
+  document.getElementById("wordPdfButton").addEventListener("click", async () => {
+    if (!wordLibsReady()) return;
+    const file = document.getElementById("wordPdfFile").files[0];
+    if (!file) { showPdfMessage("wordPdfResult", "اختر مستند Word أولاً.", true); return; }
+    try {
+      const converted = await readDocx(file);
+      const win = window.open("", "_blank");
+      if (!win) { showPdfMessage("wordPdfResult", "اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.", true); return; }
+      win.document.open();
+      win.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeFileBase(file.name)}</title><style>body{font-family:Arial,sans-serif;line-height:1.8;color:#17243a;margin:24mm auto;max-width:180mm;padding:0 8mm}img{max-width:100%;height:auto}table{border-collapse:collapse;max-width:100%}td,th{border:1px solid #999;padding:6px}h1,h2,h3{break-after:avoid}@page{size:A4;margin:18mm}</style></head><body>${converted.value || ""}</body></html>`);
+      win.document.close();
+      showPdfMessage("wordPdfResult", "تم إنشاء المعاينة في نافذة جديدة. اختر طباعة ثم «حفظ كملف PDF» من وجهة الطباعة.");
+    } catch (e) { showPdfMessage("wordPdfResult", "تعذر قراءة المستند. تأكد أنه DOCX غير تالف.", true); }
+  });
+  document.getElementById("wordTextButton").addEventListener("click", async () => {
+    if (!wordLibsReady()) return;
+    const file = document.getElementById("wordTextFile").files[0];
+    if (!file) { showPdfMessage("wordTextResult", "اختر مستند Word أولاً.", true); return; }
+    try {
+      const result = await window.mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});
+      document.getElementById("wordExtractedText").value = result.value || "";
+      showPdfMessage("wordTextResult", `تم استخراج النص. عدد الأحرف: ${(result.value || "").length}.`);
+    } catch (e) { showPdfMessage("wordTextResult", "تعذر استخراج النص من هذا المستند.", true); }
+  });
+  document.getElementById("copyWordText").addEventListener("click", async () => {
+    const value = document.getElementById("wordExtractedText").value;
+    if (!value) { showPdfMessage("wordTextResult", "لا يوجد نص لنسخه.", true); return; }
+    try { await navigator.clipboard.writeText(value); showPdfMessage("wordTextResult", "تم نسخ النص."); }
+    catch(e) { showPdfMessage("wordTextResult", "تعذر النسخ تلقائياً. حدد النص وانسخه يدوياً.", true); }
+  });
+  document.getElementById("downloadWordText").addEventListener("click", () => {
+    const value = document.getElementById("wordExtractedText").value;
+    if (!value) { showPdfMessage("wordTextResult", "لا يوجد نص لتنزيله.", true); return; }
+    const url = URL.createObjectURL(new Blob([value],{type:"text/plain;charset=utf-8"}));
+    downloadData(url,"toolbox-word-text.txt"); setTimeout(()=>URL.revokeObjectURL(url),1500);
+  });
+  document.getElementById("createWordButton").addEventListener("click", async () => {
+    if (!wordLibsReady()) return;
+    const title = document.getElementById("createWordTitle").value.trim() || "مستندي";
+    const value = document.getElementById("createWordContent").value;
+    if (!value.trim()) { showPdfMessage("createWordResult", "اكتب محتوى المستند أولاً.", true); return; }
+    try {
+      const {Document,Packer,Paragraph,TextRun,AlignmentType} = window.docx;
+      const paragraphs = value.split(/\\r?\\n/).map(line => new Paragraph({bidi:true,alignment:AlignmentType.RIGHT,children:[new TextRun({text:line || " ",rightToLeft:true})]}));
+      const doc = new Document({sections:[{children:[new Paragraph({bidi:true,alignment:AlignmentType.RIGHT,heading:"Heading1",children:[new TextRun({text:title,bold:true,size:32,rightToLeft:true})]}),...paragraphs]}]});
+      const blob = await Packer.toBlob(doc);
+      const url = URL.createObjectURL(blob);
+      downloadData(url,safeFileBase(title)+".docx"); setTimeout(()=>URL.revokeObjectURL(url),2000);
+      showPdfMessage("createWordResult", "تم إنشاء ملف Word وبدء تنزيله.");
+    } catch(e) { showPdfMessage("createWordResult", "تعذر إنشاء ملف Word. أعد المحاولة بعد تحديث الصفحة.", true); }
   });
 
   // PDF tools powered by pdf-lib; files are processed locally in the browser.
