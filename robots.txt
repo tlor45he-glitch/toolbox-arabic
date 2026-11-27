@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tlor45he-glitch.github.io/toolbox-arabic/sitemap.xml
