@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="ToolBox Arabic - أدوات مجانية وسهلة للصور والنصوص والحسابات.">
+  <meta name="description" content="ToolBox Arabic: أدوات عربية مجانية لمعالجة الصور وملفات PDF والنصوص وإنشاء QR والحسابات مباشرة من المتصفح.">
+  <meta name="theme-color" content="#10233f">
+  <meta name="robots" content="index,follow">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ToolBox Arabic | أدوات عربية مجانية">
+  <meta property="og:description" content="أدوات عملية للصور وPDF والنصوص والحسابات، مباشرة من متصفحك.">
+  <link rel="canonical" href="https://tlor45he-glitch.github.io/toolbox-arabic/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2718%27 fill=%27%2310233f%27/%3E%3Cpath d=%27M14 17h36v9H37v23H27V26H14z%27 fill=%27white%27/%3E%3Ccircle cx=%2747%27 cy=%2745%27 r=%275%27 fill=%27%2322c3d6%27/%3E%3C/svg%3E">
   <title>ToolBox Arabic | كل أدواتك في مكان واحد</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,6 +36,20 @@
     .brand-name { display:flex; flex-direction:column; line-height:1.2; gap:4px; }
     .brand-name small { color:var(--muted); font-size:10px; font-weight:600; letter-spacing:.5px; }
     .nav-note { color:var(--muted); font-size:13px; }
+    .nav-links { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+    .nav-links a { color:var(--muted); text-decoration:none; font-size:13px; font-weight:700; }
+    .nav-links a:hover { color:var(--blue); }
+    .content-section { margin:52px 0; padding:28px; border:1px solid var(--line); border-radius:22px; background:#fff; box-shadow:0 5px 20px rgba(16,35,63,.035); }
+    .content-section h2 { margin:0 0 12px; color:var(--navy); }
+    .content-section h3 { color:var(--navy); margin:20px 0 6px; font-size:16px; }
+    .content-section p,.content-section li { color:#58677d; line-height:2; font-size:14px; }
+    .content-section a { color:var(--blue); }
+    .faq-item { border-top:1px solid var(--line); padding:13px 0; }
+    .faq-item:first-of-type { border-top:0; }
+    .faq-item summary { cursor:pointer; font-weight:800; color:var(--navy); }
+    .footer-links { display:flex; justify-content:center; flex-wrap:wrap; gap:18px; margin-top:14px; }
+    .footer-links a { color:#dbeafe; text-decoration:none; }
+    .footer-links a:hover { text-decoration:underline; }
     .hero { padding:70px 0 48px; text-align:center; background:radial-gradient(ellipse at 50% 0%,#e0f2fe 0,transparent 65%); }
     .eyebrow { display:inline-block; padding:6px 13px; border-radius:30px; color:#1d4ed8; background:#e8f1ff; font-size:13px; font-weight:700; }
     h1 { color:var(--navy); font-size:clamp(30px,5vw,48px); line-height:1.35; margin:18px 0 10px; }
@@ -75,6 +96,10 @@
     .empty { display:none; color:var(--muted); padding:25px; text-align:center; }
     @media(max-width:800px) { .grid { grid-template-columns:repeat(2,1fr); } }
     @media(max-width:540px) {
+      .nav { padding:10px 0; align-items:flex-start; }
+      .nav-links { gap:10px; justify-content:flex-end; }
+      .nav-links a { font-size:12px; }
+      .content-section { padding:19px; margin:35px 0; }
       .grid { grid-template-columns:1fr; }
       .hero { padding:43px 0 28px; }
       .nav-note { display:none; }
@@ -88,7 +113,7 @@
 <header>
   <div class="container nav">
     <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 10.5h22v5H23v14h-6v-14H9v-5Z" fill="white"/><path d="M26 22.5h5v7h-5z" fill="#9BE7F2"/><circle cx="29" cy="11" r="2.5" fill="#9BE7F2"/></svg></span><span class="brand-name"><span>ToolBox Arabic</span><small>أدوات ذكية · نتائج أسرع</small></span></div>
-    <div class="nav-note">كل أدواتك في مكان واحد</div>
+    <nav class="nav-links" aria-label="القائمة الرئيسية"><a href="#toolsSection">الأدوات</a><a href="about.html">من نحن</a><a href="contact.html">اتصل بنا</a></nav>
   </div>
 </header>
 
@@ -227,9 +252,38 @@
       <div class="result" id="imagesPdfResult"></div>
     </div>
   </section>
+
+  <section class="content-section" aria-labelledby="how-title">
+    <h2 id="how-title">كيف تستخدم أدوات ToolBox Arabic؟</h2>
+    <p>اختر الأداة من القائمة أو ابحث باسمها، ثم اتبع التعليمات الظاهرة داخل مساحة العمل. عند استخدام أدوات الصور أو PDF، حدد الملف من جهازك واضبط الخيارات المتاحة ثم اضغط زر التنفيذ لتنزيل النتيجة. لا تحتاج إلى إنشاء حساب أو تثبيت برنامج.</p>
+    <h3>معالجة الملفات والخصوصية</h3>
+    <p>تعالج أدوات الصور وملفات PDF الملفات المختارة داخل متصفحك باستخدام إمكانات JavaScript ومكتبات المعالجة المحمّلة للصفحة. لا يرفع الموقع هذه الملفات إلى خادم خاص به ضمن الوظائف الحالية. تجنب مع ذلك استخدام أجهزة عامة أو مشاركة ملفات حساسة، وتعرّف على التفاصيل في <a href="privacy.html">سياسة الخصوصية</a>.</p>
+    <h3>الأدوات المتاحة</h3>
+    <ul>
+      <li><strong>ضغط الصور:</strong> تقليل حجم الصورة مع اختيار مستوى الجودة.</li>
+      <li><strong>تحويل الصور:</strong> التحويل بين PNG وJPG.</li>
+      <li><strong>إنشاء QR:</strong> إنشاء رمز قابل للمسح من رابط أو نص.</li>
+      <li><strong>حاسبة النسبة المئوية:</strong> حساب نسبة من قيمة رقمية.</li>
+      <li><strong>عداد الكلمات والحروف:</strong> إحصاء الكلمات والحروف والمسافات.</li>
+      <li><strong>أدوات PDF:</strong> دمج ملفات PDF أو استخراج صفحات أو تحويل صور JPG وPNG إلى PDF.</li>
+    </ul>
+  </section>
+
+  <section class="content-section" aria-labelledby="faq-title">
+    <h2 id="faq-title">الأسئلة الشائعة</h2>
+    <details class="faq-item"><summary>هل استخدام الأدوات مجاني؟</summary><p>نعم، الأدوات المتاحة حالياً مجانية ولا تتطلب تسجيل حساب.</p></details>
+    <details class="faq-item"><summary>هل يتم رفع ملفاتي إلى الموقع؟</summary><p>تتم معالجة ملفات الصور وPDF داخل المتصفح في الوظائف الحالية. قد يتم تحميل مكتبات التشغيل والخطوط من خدمات خارجية موضحة في سياسة الخصوصية، لكن ملفاتك لا تُرسل إلى خادم ToolBox Arabic لمعالجتها.</p></details>
+    <details class="faq-item"><summary>ما صيغ الصور المدعومة؟</summary><p>تدعم أدوات التحويل الصور التي يستطيع المتصفح قراءتها، بينما تحويل الصور إلى PDF يدعم JPG وPNG.</p></details>
+    <details class="faq-item"><summary>لماذا لم يبدأ تنزيل الملف؟</summary><p>تأكد من اختيار ملف صالح، ثم جرّب مرة أخرى وتحقق من سماح المتصفح بالتنزيلات. قد تفشل المعالجة مع ملفات تالفة أو محمية أو كبيرة جداً بالنسبة إلى ذاكرة جهازك.</p></details>
+    <details class="faq-item"><summary>هل تعمل الأدوات على الهاتف؟</summary><p>الواجهة متجاوبة مع شاشات الهواتف، وقد يختلف الأداء حسب إمكانات الجهاز والمتصفح وحجم الملفات.</p></details>
+  </section>
 </main>
 
-<footer><div class="container"><strong>ToolBox Arabic</strong><br>كل أدواتك في مكان واحد · نسخة تجريبية أولى</div></footer>
+<footer><div class="container"><strong>ToolBox Arabic</strong><br>أدوات عربية مجانية وعملية، مباشرة من متصفحك.
+  <nav class="footer-links" aria-label="روابط الموقع"><a href="about.html">من نحن</a><a href="contact.html">اتصل بنا</a><a href="privacy.html">سياسة الخصوصية</a><a href="terms.html">شروط الاستخدام</a><a href="cookies.html">سياسة ملفات الارتباط</a></nav>
+  <p style="color:#a9bfdc;margin:16px 0 0">© <span id="year"></span> ToolBox Arabic. جميع الحقوق محفوظة.</p>
+</div></footer>
+<script>document.getElementById("year").textContent = new Date().getFullYear();</script>
 
 <script>
   const titles = {
