@@ -462,7 +462,7 @@
     try {
       const converted = await readDocx(file);
       win.document.open();
-      win.document.write(\`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>\${safeFileBase(file.name)}</title><style>body{font-family:Arial,sans-serif;line-height:1.8;color:#17243a;margin:24mm auto;max-width:180mm;padding:0 8mm}img{max-width:100%;height:auto}table{border-collapse:collapse;max-width:100%}td,th{border:1px solid #999;padding:6px}h1,h2,h3{break-after:avoid}@page{size:A4;margin:18mm}</style></head><body>\${converted.value || ""}</body></html>\`);
+      win.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeFileBase(file.name)}</title><style>body{font-family:Arial,sans-serif;line-height:1.8;color:#17243a;margin:24mm auto;max-width:180mm;padding:0 8mm}img{max-width:100%;height:auto}table{border-collapse:collapse;max-width:100%}td,th{border:1px solid #999;padding:6px}h1,h2,h3{break-after:avoid}@page{size:A4;margin:18mm}</style></head><body>${converted.value || ""}</body></html>`);
       win.document.close();
       showPdfMessage("wordPdfResult", "تم إنشاء المعاينة في نافذة جديدة. اختر طباعة ثم «حفظ كملف PDF».");
     } catch (e) {
