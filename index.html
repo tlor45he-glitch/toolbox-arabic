@@ -18,7 +18,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.0/mammoth.browser.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.5.0/docx.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
   <style>
     :root {
       --navy:#10233f; --blue:#2563eb; --cyan:#22c3d6; --ink:#17243a;
@@ -440,32 +440,38 @@
     document.getElementById("noSpaceCount").textContent = [...text.replace(/\s/g,"")].length;
   });
 
-  // Word tools powered by Mammoth.js and docx; documents are processed locally in the browser.
-  function wordLibsReady() {
-    if (!window.mammoth || !window.docx) { alert("تعذر تحميل مكتبات Word. تحقق من اتصال الإنترنت ثم أعد المحاولة."); return false; }
-    return true;
+  // Word tools powered by Mammoth.js and docx; files stay in the browser.
+  function wordLibReady(lib) {
+    const ready = lib === "mammoth" ? !!window.mammoth : !!window.docx;
+    if (!ready) alert("تعذر تحميل مكتبة Word المطلوبة. حدّث الصفحة وتحقق من اتصال الإنترنت.");
+    return ready;
   }
-  function safeFileBase(name) { return (name || "document").replace(/\\.[^.]+$/, "").replace(/[^a-zA-Z0-9_\\-\\u0600-\\u06FF]+/g, "-").slice(0,70) || "document"; }
+  function safeFileBase(name) {
+    return (name || "document").replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9_\-\u0600-\u06FF]+/g, "-").replace(/^-+|-+$/g, "").slice(0,70) || "document";
+  }
   async function readDocx(file) {
-    if (!file || !/\\.docx$/i.test(file.name)) throw new Error("يرجى اختيار ملف DOCX صالح.");
+    if (!file || !/\.docx$/i.test(file.name)) throw new Error("يرجى اختيار ملف DOCX صالح.");
     return window.mammoth.convertToHtml({arrayBuffer:await file.arrayBuffer()});
   }
   document.getElementById("wordPdfButton").addEventListener("click", async () => {
-    if (!wordLibsReady()) return;
+    if (!wordLibReady("mammoth")) return;
     const file = document.getElementById("wordPdfFile").files[0];
     if (!file) { showPdfMessage("wordPdfResult", "اختر مستند Word أولاً.", true); return; }
+    const win = window.open("", "_blank");
+    if (!win) { showPdfMessage("wordPdfResult", "اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.", true); return; }
     try {
       const converted = await readDocx(file);
-      const win = window.open("", "_blank");
-      if (!win) { showPdfMessage("wordPdfResult", "اسمح بالنوافذ المنبثقة لهذا الموقع ثم أعد المحاولة.", true); return; }
       win.document.open();
-      win.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${safeFileBase(file.name)}</title><style>body{font-family:Arial,sans-serif;line-height:1.8;color:#17243a;margin:24mm auto;max-width:180mm;padding:0 8mm}img{max-width:100%;height:auto}table{border-collapse:collapse;max-width:100%}td,th{border:1px solid #999;padding:6px}h1,h2,h3{break-after:avoid}@page{size:A4;margin:18mm}</style></head><body>${converted.value || ""}</body></html>`);
+      win.document.write(\`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>\${safeFileBase(file.name)}</title><style>body{font-family:Arial,sans-serif;line-height:1.8;color:#17243a;margin:24mm auto;max-width:180mm;padding:0 8mm}img{max-width:100%;height:auto}table{border-collapse:collapse;max-width:100%}td,th{border:1px solid #999;padding:6px}h1,h2,h3{break-after:avoid}@page{size:A4;margin:18mm}</style></head><body>\${converted.value || ""}</body></html>\`);
       win.document.close();
-      showPdfMessage("wordPdfResult", "تم إنشاء المعاينة في نافذة جديدة. اختر طباعة ثم «حفظ كملف PDF» من وجهة الطباعة.");
-    } catch (e) { showPdfMessage("wordPdfResult", "تعذر قراءة المستند. تأكد أنه DOCX غير تالف.", true); }
+      showPdfMessage("wordPdfResult", "تم إنشاء المعاينة في نافذة جديدة. اختر طباعة ثم «حفظ كملف PDF».");
+    } catch (e) {
+      win.close();
+      showPdfMessage("wordPdfResult", "تعذر قراءة المستند. تأكد أنه ملف DOCX سليم.", true);
+    }
   });
   document.getElementById("wordTextButton").addEventListener("click", async () => {
-    if (!wordLibsReady()) return;
+    if (!wordLibReady("mammoth")) return;
     const file = document.getElementById("wordTextFile").files[0];
     if (!file) { showPdfMessage("wordTextResult", "اختر مستند Word أولاً.", true); return; }
     try {
@@ -487,13 +493,13 @@
     downloadData(url,"toolbox-word-text.txt"); setTimeout(()=>URL.revokeObjectURL(url),1500);
   });
   document.getElementById("createWordButton").addEventListener("click", async () => {
-    if (!wordLibsReady()) return;
+    if (!wordLibReady("docx")) return;
     const title = document.getElementById("createWordTitle").value.trim() || "مستندي";
     const value = document.getElementById("createWordContent").value;
     if (!value.trim()) { showPdfMessage("createWordResult", "اكتب محتوى المستند أولاً.", true); return; }
     try {
       const {Document,Packer,Paragraph,TextRun,AlignmentType} = window.docx;
-      const paragraphs = value.split(/\\r?\\n/).map(line => new Paragraph({bidi:true,alignment:AlignmentType.RIGHT,children:[new TextRun({text:line || " ",rightToLeft:true})]}));
+      const paragraphs = value.split(/\r?\n/).map(line => new Paragraph({bidi:true,alignment:AlignmentType.RIGHT,children:[new TextRun({text:line || " ",rightToLeft:true})]}));
       const doc = new Document({sections:[{children:[new Paragraph({bidi:true,alignment:AlignmentType.RIGHT,heading:"Heading1",children:[new TextRun({text:title,bold:true,size:32,rightToLeft:true})]}),...paragraphs]}]});
       const blob = await Packer.toBlob(doc);
       const url = URL.createObjectURL(blob);
