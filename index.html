@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ToolBox Arabic - أدوات مجانية وسهلة للصور والنصوص والحسابات.">
+  <title>ToolBox Arabic | كل أدواتك في مكان واحد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+  <style>
+    :root {
+      --navy:#10233f; --blue:#2563eb; --cyan:#22c3d6; --ink:#17243a;
+      --muted:#718096; --bg:#f5f8fc; --line:#e5ebf3; --white:#fff;
+      --shadow:0 16px 42px rgba(16,35,63,.09); --soft-blue:#eaf2ff;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Cairo",sans-serif; background:var(--bg); color:var(--ink); }
+    button,input,textarea,select { font:inherit; }
+    button { cursor:pointer; }
+    .container { width:min(1120px,92%); margin:auto; }
+    header { background:rgba(255,255,255,.94); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:10; backdrop-filter:blur(12px); }
+    .nav { min-height:76px; display:flex; align-items:center; justify-content:space-between; gap:18px; }
+    .brand { display:flex; align-items:center; gap:11px; font-weight:800; color:var(--navy); font-size:21px; }
+    .brand-mark { width:46px; height:46px; border-radius:15px; display:grid; place-items:center; color:white; background:linear-gradient(145deg,#173b75,#2878ec 62%,#22c3d6); box-shadow:0 8px 18px rgba(37,99,235,.25); overflow:hidden; }
+    .brand-mark svg { width:34px; height:34px; }
+    .brand-name { display:flex; flex-direction:column; line-height:1.2; gap:4px; }
+    .brand-name small { color:var(--muted); font-size:10px; font-weight:600; letter-spacing:.5px; }
+    .nav-note { color:var(--muted); font-size:13px; }
+    .hero { padding:70px 0 48px; text-align:center; background:radial-gradient(ellipse at 50% 0%,#e0f2fe 0,transparent 65%); }
+    .eyebrow { display:inline-block; padding:6px 13px; border-radius:30px; color:#1d4ed8; background:#e8f1ff; font-size:13px; font-weight:700; }
+    h1 { color:var(--navy); font-size:clamp(30px,5vw,48px); line-height:1.35; margin:18px 0 10px; }
+    .hero p { color:var(--muted); margin:0 auto 25px; max-width:620px; line-height:1.9; }
+    .search { max-width:590px; margin:auto; position:relative; }
+    .search input { width:100%; border:1px solid var(--line); background:white; border-radius:16px; padding:16px 50px 16px 18px; outline:none; box-shadow:var(--shadow); }
+    .search input:focus { border-color:var(--blue); }
+    .search span { position:absolute; right:18px; top:12px; font-size:21px; }
+    .section-head { display:flex; align-items:end; justify-content:space-between; gap:12px; margin:30px 0 18px; }
+    .section-head h2 { margin:0; color:var(--navy); font-size:23px; }
+    .section-head p { margin:3px 0 0; color:var(--muted); font-size:13px; }
+    .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:17px; }
+    .tool-card { position:relative; overflow:hidden; border:1px solid var(--line); border-radius:21px; background:linear-gradient(180deg,#fff 0%,#fcfdff 100%); padding:23px; text-align:right; transition:.2s; box-shadow:0 3px 12px rgba(16,35,63,.025); }
+    .tool-card:hover { transform:translateY(-4px); box-shadow:var(--shadow); border-color:#c8d9f7; }
+    .tool-icon { width:52px; height:52px; border-radius:15px; display:grid; place-items:center; background:#edf4ff; font-size:24px; margin-bottom:14px; }
+    .tool-card h3 { margin:0 0 5px; color:var(--navy); font-size:17px; }
+    .tool-card p { margin:0 0 17px; color:var(--muted); font-size:13px; line-height:1.8; min-height:47px; }
+    .open-tool,.primary { border:0; color:white; background:linear-gradient(100deg,var(--blue),#168fc8); border-radius:11px; padding:10px 17px; font-weight:700; }
+    .open-tool { width:100%; }
+    .workspace { display:none; margin:30px 0 60px; background:linear-gradient(145deg,#fff,#fbfdff); border:1px solid #dfe8f5; border-radius:24px; padding:28px; box-shadow:var(--shadow); }
+    .workspace.active { display:block; }
+    .workspace-top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:20px; }
+    .workspace h2 { margin:0; color:var(--navy); }
+    .back { border:1px solid var(--line); background:white; color:var(--muted); padding:8px 13px; border-radius:10px; }
+    .tool-panel { display:none; }
+    .tool-panel.active { display:block; }
+    .field { margin:14px 0; }
+    .field label { display:block; font-weight:700; margin-bottom:7px; font-size:14px; }
+    .field input,.field textarea,.field select { width:100%; padding:12px 13px; border:1px solid var(--line); border-radius:11px; outline:none; background:#fff; }
+    .field textarea { min-height:150px; resize:vertical; }
+    .field input:focus,.field textarea:focus,.field select:focus { border-color:var(--blue); }
+    .row-fields { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .hint { color:var(--muted); font-size:12px; line-height:1.8; }
+    .result { margin-top:15px; padding:13px; border-radius:12px; background:#effaf5; color:#166534; display:none; line-height:1.8; }
+    .preview { max-width:100%; max-height:280px; display:block; margin:15px 0; border-radius:12px; }
+    #qrcode { display:inline-block; padding:14px; margin-top:14px; background:white; }
+    .stats { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+    .stat { background:#f1f5f9; border-radius:10px; padding:9px 13px; font-size:13px; }
+    .pdf-note { margin:10px 0 18px; padding:12px 15px; border:1px solid #dbeafe; background:#f1f7ff; color:#31527f; border-radius:12px; font-size:13px; line-height:1.8; }
+    .file-drop { border:1.5px dashed #b9ccec; background:#f8fbff; border-radius:14px; padding:16px; }
+    .tool-category { display:inline-block; font-size:11px; font-weight:800; color:#2563eb; background:#edf4ff; border-radius:30px; padding:4px 9px; margin-bottom:11px; }
+    footer { margin-top:65px; padding:28px 0; background:var(--navy); color:#dbeafe; text-align:center; font-size:13px; }
+    footer strong { color:white; }
+    .empty { display:none; color:var(--muted); padding:25px; text-align:center; }
+    @media(max-width:800px) { .grid { grid-template-columns:repeat(2,1fr); } }
+    @media(max-width:540px) {
+      .grid { grid-template-columns:1fr; }
+      .hero { padding:43px 0 28px; }
+      .nav-note { display:none; }
+      .workspace { padding:17px; }
+      .row-fields { grid-template-columns:1fr; gap:0; }
+      .section-head { align-items:start; flex-direction:column; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 10.5h22v5H23v14h-6v-14H9v-5Z" fill="white"/><path d="M26 22.5h5v7h-5z" fill="#9BE7F2"/><circle cx="29" cy="11" r="2.5" fill="#9BE7F2"/></svg></span><span class="brand-name"><span>ToolBox Arabic</span><small>أدوات ذكية · نتائج أسرع</small></span></div>
+    <div class="nav-note">كل أدواتك في مكان واحد</div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <span class="eyebrow">✦ أدوات مجانية وسهلة الاستخدام</span>
+    <h1>أنجز مهامك <span style="color:#2563eb">بسهولة وسرعة</span></h1>
+    <p>مجموعة أدوات مجانية تساعدك على التعامل مع الصور والنصوص والحسابات، مباشرة من متصفحك دون تثبيت برامج.</p>
+    <div class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="ابحث عن أداة..."></div>
+  </section>
+
+  <section id="toolsSection">
+    <div class="section-head">
+      <div><h2>الأدوات المتاحة</h2><p>اختر الأداة التي تحتاجها وابدأ الاستخدام فوراً</p></div>
+      <span class="hint" id="toolsCount">8 أدوات مجانية</span>
+    </div>
+    <div class="grid" id="toolGrid">
+      <article class="tool-card" data-search="ضغط الصور تقليل حجم الصورة image compress">
+        <span class="tool-category">الصور</span><div class="tool-icon">🗜️</div><h3>ضغط الصور</h3>
+        <p>قلل حجم صورك مع إمكانية التحكم في جودة الصورة.</p>
+        <button class="open-tool" data-tool="compress">استخدم الأداة</button>
+      </article>
+      <article class="tool-card" data-search="تحويل الصور png jpg image convert">
+        <span class="tool-category">الصور</span><div class="tool-icon">🖼️</div><h3>تحويل الصور</h3>
+        <p>حوّل صورك بين صيغ PNG وJPG بسهولة.</p>
+        <button class="open-tool" data-tool="convert">استخدم الأداة</button>
+      </article>
+      <article class="tool-card" data-search="qr كيو ار رمز استجابة رابط">
+        <span class="tool-category">أدوات عامة</span><div class="tool-icon">▦</div><h3>إنشاء QR Code</h3>
+        <p>حوّل أي رابط أو نص إلى رمز QR قابل للمسح.</p>
+        <button class="open-tool" data-tool="qr">استخدم الأداة</button>
+      </article>
+      <article class="tool-card" data-search="حساب النسبة المئوية خصم percentage calculator">
+        <span class="tool-category">الحسابات</span><div class="tool-icon">％</div><h3>حاسبة النسبة المئوية</h3>
+        <p>احسب نسبة رقم من رقم آخر أو قيمة الخصم.</p>
+        <button class="open-tool" data-tool="percent">استخدم الأداة</button>
+      </article>
+      <article class="tool-card" data-search="عداد الكلمات الحروف النص word counter">
+        <span class="tool-category">النصوص</span><div class="tool-icon">🔤</div><h3>عداد الكلمات والحروف</h3>
+        <p>احسب عدد الكلمات والحروف في أي نص تكتبه.</p>
+        <button class="open-tool" data-tool="words">استخدم الأداة</button>
+      </article>
+      <article class="tool-card" data-search="دمج ملفات pdf merge pdf جمع صفحات ملفات بي دي اف">
+        <span class="tool-category">PDF</span><div class="tool-icon">📚</div><h3>دمج ملفات PDF</h3>
+        <p>اجمع عدة ملفات PDF في ملف واحد مع الحفاظ على ترتيب اختيارك.</p>
+        <button class="open-tool" data-tool="mergePdf">استخدم الأداة</button>
+      </article>
+      <article class="tool-card" data-search="تقسيم pdf استخراج صفحات split pdf">
+        <span class="tool-category">PDF</span><div class="tool-icon">✂️</div><h3>تقسيم ملف PDF</h3>
+        <p>استخرج نطاق صفحات محدداً واحفظه كملف PDF مستقل.</p>
+        <button class="open-tool" data-tool="splitPdf">استخدم الأداة</button>
+      </article>
+      <article class="tool-card" data-search="تحويل الصور الى pdf image to pdf صور">
+        <span class="tool-category">PDF</span><div class="tool-icon">🧾</div><h3>تحويل الصور إلى PDF</h3>
+        <p>حوّل صورة واحدة أو مجموعة صور إلى مستند PDF واحد.</p>
+        <button class="open-tool" data-tool="imagesPdf">استخدم الأداة</button>
+      </article>
+    </div>
+    <div class="empty" id="emptyState">لم نعثر على أداة بهذا الاسم.</div>
+  </section>
+
+  <section class="workspace" id="workspace">
+    <div class="workspace-top"><h2 id="workspaceTitle">الأداة</h2><button class="back" id="backButton">العودة للأدوات ←</button></div>
+
+    <div class="tool-panel" id="panel-compress">
+      <p class="hint">اختر صورة من جهازك، ثم حدد الجودة واضغط على ضغط الصورة. تتم المعالجة داخل متصفحك.</p>
+      <div class="field"><label for="compressFile">اختر الصورة</label><input type="file" id="compressFile" accept="image/*"></div>
+      <div class="field"><label for="quality">جودة الصورة: <span id="qualityValue">70%</span></label><input type="range" id="quality" min="10" max="100" value="70"></div>
+      <button class="primary" id="compressButton">ضغط الصورة</button>
+      <img class="preview" id="compressPreview" alt="معاينة الصورة" hidden>
+      <div class="result" id="compressResult"></div>
+    </div>
+
+    <div class="tool-panel" id="panel-convert">
+      <p class="hint">اختر صورة ثم حدد الصيغة الجديدة. ملاحظة: التحويل إلى JPG لا يحافظ على شفافية الصورة.</p>
+      <div class="field"><label for="convertFile">اختر الصورة</label><input type="file" id="convertFile" accept="image/*"></div>
+      <div class="field"><label for="format">صيغة التحويل</label><select id="format"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></div>
+      <button class="primary" id="convertButton">تحويل وتنزيل</button>
+      <div class="result" id="convertResult"></div>
+    </div>
+
+    <div class="tool-panel" id="panel-qr">
+      <p class="hint">اكتب رابطاً أو نصاً، وسيتم إنشاء رمز QR يمكنك حفظه كصورة.</p>
+      <div class="field"><label for="qrText">الرابط أو النص</label><input id="qrText" type="text" placeholder="https://example.com"></div>
+      <button class="primary" id="qrButton">إنشاء الرمز</button>
+      <div id="qrcode"></div><br>
+      <button class="back" id="qrDownload" style="display:none;margin-top:10px">تنزيل QR</button>
+      <div class="result" id="qrResult"></div>
+    </div>
+
+    <div class="tool-panel" id="panel-percent">
+      <p class="hint">احسب قيمة نسبة مئوية من رقم معين.</p>
+      <div class="row-fields">
+        <div class="field"><label for="percentValue">النسبة المئوية (%)</label><input type="number" id="percentValue" placeholder="مثلاً 15"></div>
+        <div class="field"><label for="baseValue">الرقم الأساسي</label><input type="number" id="baseValue" placeholder="مثلاً 200"></div>
+      </div>
+      <button class="primary" id="percentButton">احسب النتيجة</button>
+      <div class="result" id="percentResult"></div>
+    </div>
+
+    <div class="tool-panel" id="panel-words">
+      <p class="hint">اكتب أو الصق النص لمعرفة عدد الكلمات والحروف.</p>
+      <div class="field"><label for="wordText">النص</label><textarea id="wordText" placeholder="اكتب النص هنا..."></textarea></div>
+      <div class="stats">
+        <div class="stat">الكلمات: <strong id="wordCount">0</strong></div>
+        <div class="stat">الحروف: <strong id="charCount">0</strong></div>
+        <div class="stat">الحروف بدون مسافات: <strong id="noSpaceCount">0</strong></div>
+      </div>
+    </div>
+
+    <div class="tool-panel" id="panel-mergePdf">
+      <p class="hint">اختر ملفين PDF أو أكثر، وسيتم دمجها حسب ترتيب الملفات في الاختيار.</p>
+      <div class="pdf-note">🔒 تتم معالجة ملفاتك داخل المتصفح. لا يتم إرسالها إلى موقعنا.</div>
+      <div class="field"><label for="mergeFiles">ملفات PDF</label><input class="file-drop" type="file" id="mergeFiles" accept="application/pdf,.pdf" multiple></div>
+      <button class="primary" id="mergeButton">دمج وتنزيل PDF</button>
+      <div class="result" id="mergeResult"></div>
+    </div>
+
+    <div class="tool-panel" id="panel-splitPdf">
+      <p class="hint">ارفع ملف PDF ثم حدد الصفحات التي تريد استخراجها. مثال: من 2 إلى 5.</p>
+      <div class="pdf-note">🔒 تتم معالجة الملف داخل المتصفح. أرقام الصفحات تبدأ من 1.</div>
+      <div class="field"><label for="splitFile">ملف PDF</label><input class="file-drop" type="file" id="splitFile" accept="application/pdf,.pdf"></div>
+      <div class="row-fields">
+        <div class="field"><label for="splitStart">من صفحة</label><input type="number" id="splitStart" min="1" value="1"></div>
+        <div class="field"><label for="splitEnd">إلى صفحة</label><input type="number" id="splitEnd" min="1" value="1"></div>
+      </div>
+      <button class="primary" id="splitButton">استخراج الصفحات</button>
+      <div class="result" id="splitResult"></div>
+    </div>
+
+    <div class="tool-panel" id="panel-imagesPdf">
+      <p class="hint">اختر صوراً متعددة لتحويلها إلى صفحات داخل ملف PDF واحد.</p>
+      <div class="pdf-note">🔒 الصور لا تغادر جهازك. الصيغ المدعومة: JPG وPNG.</div>
+      <div class="field"><label for="imagesPdfFiles">الصور</label><input class="file-drop" type="file" id="imagesPdfFiles" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple></div>
+      <button class="primary" id="imagesPdfButton">تحويل وتنزيل PDF</button>
+      <div class="result" id="imagesPdfResult"></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="container"><strong>ToolBox Arabic</strong><br>كل أدواتك في مكان واحد · نسخة تجريبية أولى</div></footer>
+
+<script>
+  const titles = {
+    compress:"ضغط الصور", convert:"تحويل الصور", qr:"إنشاء QR Code",
+    percent:"حاسبة النسبة المئوية", words:"عداد الكلمات والحروف",
+    mergePdf:"دمج ملفات PDF", splitPdf:"تقسيم ملف PDF", imagesPdf:"تحويل الصور إلى PDF"
+  };
+  const workspace = document.getElementById("workspace");
+  const panels = document.querySelectorAll(".tool-panel");
+
+  document.querySelectorAll(".open-tool").forEach(button => {
+    button.addEventListener("click", () => {
+      panels.forEach(p => p.classList.remove("active"));
+      document.getElementById("panel-" + button.dataset.tool).classList.add("active");
+      document.getElementById("workspaceTitle").textContent = titles[button.dataset.tool];
+      workspace.classList.add("active");
+      workspace.scrollIntoView({behavior:"smooth", block:"start"});
+    });
+  });
+  document.getElementById("backButton").addEventListener("click", () => {
+    workspace.classList.remove("active");
+    document.getElementById("toolsSection").scrollIntoView({behavior:"smooth"});
+  });
+
+  document.getElementById("searchInput").addEventListener("input", e => {
+    const q = e.target.value.trim().toLowerCase();
+    let shown = 0;
+    document.querySelectorAll(".tool-card").forEach(card => {
+      const match = (card.innerText + " " + card.dataset.search).toLowerCase().includes(q);
+      card.style.display = match ? "" : "none";
+      if(match) shown++;
+    });
+    document.getElementById("emptyState").style.display = shown ? "none" : "block";
+  });
+
+  function loadImage(file, callback) {
+    if(!file || !file.type.startsWith("image/")) { alert("من فضلك اختر ملف صورة صحيحاً."); return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => callback(img);
+      img.onerror = () => alert("تعذر قراءة الصورة.");
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+  function canvasFromImage(img, mime, quality) {
+    const canvas = document.createElement("canvas");
+    canvas.width = img.naturalWidth; canvas.height = img.naturalHeight;
+    canvas.getContext("2d").drawImage(img,0,0);
+    return canvas.toDataURL(mime, quality);
+  }
+  function downloadData(url, filename) {
+    const a = document.createElement("a"); a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  let compressImage = null;
+  document.getElementById("compressFile").addEventListener("change", e => {
+    loadImage(e.target.files[0], img => {
+      compressImage = img;
+      const preview = document.getElementById("compressPreview");
+      preview.src = canvasFromImage(img,"image/jpeg",.9); preview.hidden = false;
+      document.getElementById("compressResult").style.display = "none";
+    });
+  });
+  document.getElementById("quality").addEventListener("input", e => {
+    document.getElementById("qualityValue").textContent = e.target.value + "%";
+  });
+  document.getElementById("compressButton").addEventListener("click", () => {
+    if(!compressImage) { alert("اختر صورة أولاً."); return; }
+    const q = Number(document.getElementById("quality").value)/100;
+    const data = canvasFromImage(compressImage,"image/jpeg",q);
+    const result = document.getElementById("compressResult");
+    result.textContent = "تم تجهيز الصورة المضغوطة. قد يختلف الحجم حسب الصورة والجودة.";
+    result.style.display = "block";
+    downloadData(data,"toolbox-compressed.jpg");
+  });
+
+  let convertImage = null;
+  document.getElementById("convertFile").addEventListener("change", e => {
+    loadImage(e.target.files[0], img => { convertImage = img; });
+  });
+  document.getElementById("convertButton").addEventListener("click", () => {
+    if(!convertImage) { alert("اختر صورة أولاً."); return; }
+    const mime = document.getElementById("format").value;
+    const data = canvasFromImage(convertImage,mime,.92);
+    downloadData(data,mime === "image/png" ? "toolbox-image.png" : "toolbox-image.jpg");
+    const result = document.getElementById("convertResult");
+    result.textContent = "تم تحويل الصورة وبدء تنزيلها.";
+    result.style.display = "block";
+  });
+
+  document.getElementById("qrButton").addEventListener("click", () => {
+    const value = document.getElementById("qrText").value.trim();
+    if(!value) { alert("اكتب رابطاً أو نصاً أولاً."); return; }
+    if(typeof QRCode === "undefined") { alert("تعذر تحميل مكتبة QR. تحقق من اتصال الإنترنت ثم أعد المحاولة."); return; }
+    const holder = document.getElementById("qrcode");
+    holder.innerHTML = "";
+    new QRCode(holder,{text:value,width:220,height:220,colorDark:"#10233f",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
+    document.getElementById("qrDownload").style.display = "inline-block";
+    document.getElementById("qrResult").textContent = "تم إنشاء رمز QR بنجاح.";
+    document.getElementById("qrResult").style.display = "block";
+  });
+  document.getElementById("qrDownload").addEventListener("click", () => {
+    const holder = document.getElementById("qrcode");
+    const canvas = holder.querySelector("canvas");
+    const img = holder.querySelector("img");
+    const data = canvas ? canvas.toDataURL("image/png") : img?.src;
+    if(data) downloadData(data,"toolbox-qr.png");
+  });
+
+  document.getElementById("percentButton").addEventListener("click", () => {
+    const p = Number(document.getElementById("percentValue").value);
+    const n = Number(document.getElementById("baseValue").value);
+    const result = document.getElementById("percentResult");
+    if(document.getElementById("percentValue").value === "" || document.getElementById("baseValue").value === "") {
+      alert("أدخل النسبة والرقم الأساسي."); return;
+    }
+    result.textContent = `${p}% من ${n} تساوي ${((p/100)*n).toLocaleString("ar-EG",{maximumFractionDigits:4})}`;
+    result.style.display = "block";
+  });
+
+  document.getElementById("wordText").addEventListener("input", e => {
+    const text = e.target.value;
+    const words = text.trim() ? text.trim().split(/\s+/u).length : 0;
+    document.getElementById("wordCount").textContent = words;
+    document.getElementById("charCount").textContent = [...text].length;
+    document.getElementById("noSpaceCount").textContent = [...text.replace(/\s/g,"")].length;
+  });
+
+  // PDF tools powered by pdf-lib; files are processed locally in the browser.
+  function showPdfMessage(id, message, isError=false) {
+    const box = document.getElementById(id);
+    box.textContent = message;
+    box.style.display = "block";
+    box.style.background = isError ? "#fff1f2" : "#effaf5";
+    box.style.color = isError ? "#9f1239" : "#166534";
+  }
+  function pdfLibReady() {
+    if (!window.PDFLib) { alert("تعذر تحميل أداة PDF. تحقق من اتصال الإنترنت ثم أعد المحاولة."); return false; }
+    return true;
+  }
+  function savePdf(bytes, name) {
+    const blob = new Blob([bytes], {type:"application/pdf"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href=url; a.download=name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+  document.getElementById("mergeButton").addEventListener("click", async () => {
+    if (!pdfLibReady()) return;
+    const files = [...document.getElementById("mergeFiles").files];
+    if (files.length < 2) { showPdfMessage("mergeResult", "اختر ملفي PDF على الأقل.", true); return; }
+    try {
+      const merged = await PDFLib.PDFDocument.create();
+      for (const file of files) {
+        const source = await PDFLib.PDFDocument.load(await file.arrayBuffer());
+        const pages = await merged.copyPages(source, source.getPageIndices());
+        pages.forEach(page => merged.addPage(page));
+      }
+      savePdf(await merged.save(), "toolbox-merged.pdf");
+      showPdfMessage("mergeResult", `تم دمج ${files.length} ملفات بنجاح وبدء التنزيل.`);
+    } catch (err) { showPdfMessage("mergeResult", "تعذر دمج الملفات. تأكد أن الملفات PDF سليمة وغير محمية بكلمة مرور.", true); }
+  });
+  document.getElementById("splitFile").addEventListener("change", async e => {
+    const file = e.target.files[0];
+    if (!file || !pdfLibReady()) return;
+    try {
+      const doc = await PDFLib.PDFDocument.load(await file.arrayBuffer());
+      const total = doc.getPageCount();
+      document.getElementById("splitStart").max = total;
+      document.getElementById("splitEnd").max = total;
+      document.getElementById("splitEnd").value = total;
+      document.getElementById("splitStart").value = 1;
+      showPdfMessage("splitResult", `تم تحميل الملف. عدد الصفحات: ${total}.`);
+    } catch (err) { showPdfMessage("splitResult", "تعذر فتح الملف. تأكد أنه PDF غير محمي بكلمة مرور.", true); }
+  });
+  document.getElementById("splitButton").addEventListener("click", async () => {
+    if (!pdfLibReady()) return;
+    const file = document.getElementById("splitFile").files[0];
+    if (!file) { showPdfMessage("splitResult", "اختر ملف PDF أولاً.", true); return; }
+    try {
+      const source = await PDFLib.PDFDocument.load(await file.arrayBuffer());
+      const start = Number(document.getElementById("splitStart").value);
+      const end = Number(document.getElementById("splitEnd").value);
+      const total = source.getPageCount();
+      if (!Number.isInteger(start) || !Number.isInteger(end) || start < 1 || end < start || end > total) {
+        showPdfMessage("splitResult", `أدخل نطاقاً صحيحاً من 1 إلى ${total}.`, true); return;
+      }
+      const output = await PDFLib.PDFDocument.create();
+      const indices = Array.from({length:end-start+1}, (_,i) => start-1+i);
+      const pages = await output.copyPages(source, indices);
+      pages.forEach(page => output.addPage(page));
+      savePdf(await output.save(), "toolbox-extracted-pages.pdf");
+      showPdfMessage("splitResult", `تم استخراج الصفحات من ${start} إلى ${end} وبدء التنزيل.`);
+    } catch (err) { showPdfMessage("splitResult", "حدث خطأ أثناء تقسيم الملف.", true); }
+  });
+  document.getElementById("imagesPdfButton").addEventListener("click", async () => {
+    if (!pdfLibReady()) return;
+    const files = [...document.getElementById("imagesPdfFiles").files];
+    if (!files.length) { showPdfMessage("imagesPdfResult", "اختر صورة واحدة على الأقل.", true); return; }
+    try {
+      const pdf = await PDFLib.PDFDocument.create();
+      for (const file of files) {
+        const bytes = await file.arrayBuffer();
+        let image;
+        if (file.type === "image/png" || /\.png$/i.test(file.name)) image = await pdf.embedPng(bytes);
+        else if (file.type === "image/jpeg" || /\.jpe?g$/i.test(file.name)) image = await pdf.embedJpg(bytes);
+        else { throw new Error("unsupported"); }
+        const maxW = 595.28, maxH = 841.89;
+        const scale = Math.min(maxW / image.width, maxH / image.height, 1);
+        const width = image.width * scale, height = image.height * scale;
+        const page = pdf.addPage([maxW, maxH]);
+        page.drawImage(image, {x:(maxW-width)/2, y:(maxH-height)/2, width, height});
+      }
+      savePdf(await pdf.save(), "toolbox-images.pdf");
+      showPdfMessage("imagesPdfResult", `تم تحويل ${files.length} صور إلى PDF بنجاح وبدء التنزيل.`);
+    } catch (err) { showPdfMessage("imagesPdfResult", "تعذر تحويل إحدى الصور. استخدم صور JPG أو PNG صالحة.", true); }
+  });
+</script>
+</body>
+</html>
